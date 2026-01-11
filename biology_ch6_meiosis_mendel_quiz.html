@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biology Chapter 6 - Meiosis & Mendel Practice Test</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a1628;
+            --bg-secondary: #132238;
+            --bg-card: #1e3a5f;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0b0;
+            --accent: #00b894;
+            --accent-glow: rgba(0, 184, 148, 0.3);
+            --correct: #00b894;
+            --correct-bg: rgba(0, 184, 148, 0.15);
+            --incorrect: #ff6b6b;
+            --incorrect-bg: rgba(255, 107, 107, 0.15);
+            --border-radius: 16px;
+        }
+        [data-theme="dna"] {
+            --bg-primary: #1a0a2e;
+            --bg-secondary: #2d1b4e;
+            --bg-card: #3d2a5f;
+            --accent: #9b59b6;
+            --accent-glow: rgba(155, 89, 182, 0.3);
+        }
+        [data-theme="cell"] {
+            --bg-primary: #0f1a0a;
+            --bg-secondary: #1e2d15;
+            --bg-card: #2d4a20;
+            --accent: #27ae60;
+            --accent-glow: rgba(39, 174, 96, 0.3);
+        }
+        [data-theme="blood"] {
+            --bg-primary: #1a0a0a;
+            --bg-secondary: #2d1515;
+            --bg-card: #4a2020;
+            --accent: #e74c3c;
+            --accent-glow: rgba(231, 76, 60, 0.3);
+        }
+        [data-theme="light"] {
+            --bg-primary: #f0f8f5;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --text-primary: #1a1a2e;
+            --text-secondary: #666680;
+            --accent: #00b894;
+            --accent-glow: rgba(0, 184, 148, 0.2);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+        .topbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 56px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--accent-glow);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+        .topbar-left { display: flex; align-items: center; gap: 16px; }
+        .logo { font-weight: 700; font-size: 1.1rem; color: var(--accent); font-family: 'Space Mono', monospace; }
+        .chapter-badge {
+            background: var(--accent-glow);
+            color: var(--accent);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .progress-section { display: flex; align-items: center; gap: 20px; }
+        .progress-bar-container {
+            width: 200px; height: 8px;
+            background: var(--bg-card);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), #3498db);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        .stats { display: flex; gap: 16px; font-family: 'Space Mono', monospace; font-size: 0.85rem; }
+        .stat { display: flex; align-items: center; gap: 6px; }
+        .stat-correct { color: var(--correct); }
+        .stat-incorrect { color: var(--incorrect); }
+        .stat-remaining { color: var(--text-secondary); }
+        .topbar-right { display: flex; align-items: center; gap: 12px; }
+        .theme-select {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--accent-glow);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .new-test-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .new-test-btn:hover { transform: scale(1.05); box-shadow: 0 4px 15px var(--accent-glow); }
+        .container { max-width: 900px; margin: 0 auto; padding: 80px 20px 40px; }
+        .header { text-align: center; margin-bottom: 40px; }
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--accent), #3498db);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .header p { color: var(--text-secondary); font-size: 1rem; }
+        .section-divider {
+            text-align: center;
+            margin: 40px 0 30px;
+            position: relative;
+        }
+        .section-divider::before {
+            content: '';
+            position: absolute;
+            left: 0; right: 0; top: 50%;
+            height: 1px;
+            background: var(--accent-glow);
+        }
+        .section-divider span {
+            background: var(--bg-primary);
+            padding: 0 20px;
+            position: relative;
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        .question-card {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .question-card:hover:not(.answered) { border-color: var(--accent-glow); transform: translateY(-2px); }
+        .question-card.correct { border-color: var(--correct); background: var(--correct-bg); }
+        .question-card.incorrect { border-color: var(--incorrect); background: var(--incorrect-bg); }
+        .question-number {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+        .question-text { font-size: 1.1rem; font-weight: 500; margin-bottom: 16px; line-height: 1.5; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option {
+            background: var(--bg-secondary);
+            padding: 14px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .option:hover:not(.disabled) { border-color: var(--accent); background: var(--accent-glow); }
+        .option.correct-answer { border-color: var(--correct); background: var(--correct-bg); }
+        .option.wrong-answer { border-color: var(--incorrect); background: var(--incorrect-bg); }
+        .option.disabled { cursor: default; opacity: 0.7; }
+        .option-letter {
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+        .feedback {
+            margin-top: 16px;
+            padding: 14px;
+            border-radius: 10px;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        .feedback.show { display: block; }
+        .feedback.correct { background: var(--correct-bg); border-left: 4px solid var(--correct); }
+        .feedback.incorrect { background: var(--incorrect-bg); border-left: 4px solid var(--incorrect); }
+        .feedback-icon { font-size: 1.2rem; margin-right: 8px; }
+        .results-card {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 40px;
+            text-align: center;
+            margin-top: 40px;
+            display: none;
+            border: 2px solid var(--accent);
+        }
+        .results-card.show { display: block; }
+        .results-score {
+            font-size: 4rem;
+            font-weight: 700;
+            font-family: 'Space Mono', monospace;
+            background: linear-gradient(135deg, var(--accent), #3498db);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .results-message { font-size: 1.3rem; margin: 16px 0; color: var(--text-primary); }
+        .results-breakdown { display: flex; justify-content: center; gap: 40px; margin: 24px 0; flex-wrap: wrap; }
+        .results-stat { text-align: center; }
+        .results-stat-number { font-size: 2rem; font-weight: 700; font-family: 'Space Mono', monospace; }
+        .results-stat-label { font-size: 0.9rem; color: var(--text-secondary); }
+        .shuffle-animation { animation: shuffle 0.5s ease; }
+        @keyframes shuffle { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+        @media (max-width: 768px) {
+            .topbar { padding: 10px 12px; flex-wrap: wrap; height: auto; }
+            .progress-bar-container { width: 120px; }
+            .stats { gap: 10px; font-size: 0.75rem; }
+            .container { padding: 100px 16px 30px; }
+            .header h1 { font-size: 1.5rem; }
+            .question-text { font-size: 1rem; }
+        }
+        @media (max-width: 640px) {
+            .topbar-left { gap: 8px; }
+            .logo { font-size: 0.9rem; }
+            .chapter-badge { display: none; }
+            .new-test-btn { padding: 6px 12px; font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <div class="topbar-left">
+            <span class="logo">🧬 BIO CH.6</span>
+            <span class="chapter-badge">Meiosis & Mendel</span>
+        </div>
+        <div class="progress-section">
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div class="stats">
+                <span class="stat stat-correct">✓ <span id="correctCount">0</span></span>
+                <span class="stat stat-incorrect">✗ <span id="incorrectCount">0</span></span>
+                <span class="stat stat-remaining">○ <span id="remainingCount">0</span></span>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <select class="theme-select" id="themeSelect">
+                <option value="default">🧬 Ocean</option>
+                <option value="dna">💜 DNA Purple</option>
+                <option value="cell">🌿 Cell Green</option>
+                <option value="blood">🔴 Blood Red</option>
+                <option value="light">☀️ Light</option>
+            </select>
+            <button class="new-test-btn" onclick="shuffleQuestions()">🔀 Shuffle</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>Chapter 6: Meiosis & Mendel</h1>
+            <p>Chromosomes • Cell Division • Genetic Variation</p>
+        </div>
+        <div id="questionsContainer"></div>
+        <div class="results-card" id="resultsCard">
+            <div class="results-score" id="resultsScore">0%</div>
+            <div class="results-message" id="resultsMessage"></div>
+            <div class="results-breakdown">
+                <div class="results-stat">
+                    <div class="results-stat-number stat-correct" id="finalCorrect">0</div>
+                    <div class="results-stat-label">Correct</div>
+                </div>
+                <div class="results-stat">
+                    <div class="results-stat-number stat-incorrect" id="finalIncorrect">0</div>
+                    <div class="results-stat-label">Incorrect</div>
+                </div>
+            </div>
+            <button class="new-test-btn" onclick="shuffleQuestions()" style="margin-top: 20px; padding: 12px 30px; font-size: 1.1rem;">🔄 Try Again</button>
+        </div>
+    </div>
+
+    <script>
+const allQuestions = [
+    // ===== CHROMOSOMES BASICS =====
+    {
+        section: "🧬 Chromosomes Basics",
+        question: "How many chromosomes do humans have in each cell?",
+        options: ["23 chromosomes", "46 chromosomes", "44 chromosomes", "48 chromosomes"],
+        correct: 1,
+        explanation: "Humans have 46 chromosomes in each cell, organized as 23 pairs."
+    },
+    {
+        section: "🧬 Chromosomes Basics",
+        question: "How many pairs of chromosomes do humans have?",
+        options: ["22 pairs", "23 pairs", "24 pairs", "46 pairs"],
+        correct: 1,
+        explanation: "Humans have 23 pairs of chromosomes (46 total chromosomes)."
+    },
+    {
+        section: "🧬 Chromosomes Basics",
+        question: "What is true about the number of chromosomes in different species?",
+        options: ["All species have 46 chromosomes", "Each species has a certain number of chromosomes", "Only humans have chromosomes", "Chromosome number is random"],
+        correct: 1,
+        explanation: "Each species has a certain (specific) number of chromosomes in each cell."
+    },
+
+    // ===== SOMATIC vs GERM CELLS =====
+    {
+        section: "🔬 Cell Types",
+        question: "What are somatic cells?",
+        options: ["Sex cells only", "Body cells (non-reproductive)", "Only blood cells", "Only brain cells"],
+        correct: 1,
+        explanation: "Somatic cells are body cells - all cells that are not germ cells (sex cells)."
+    },
+    {
+        section: "🔬 Cell Types",
+        question: "What are germ cells?",
+        options: ["Bacteria", "Cells that produce gametes (sex cells)", "Skin cells", "Muscle cells"],
+        correct: 1,
+        explanation: "Germ cells are the cells that produce gametes (sex cells - sperm and eggs)."
+    },
+
+    // ===== SEX CHROMOSOMES =====
+    {
+        section: "👫 Sex Chromosomes",
+        question: "What do sex chromosomes determine?",
+        options: ["Hair color", "What sex an offspring will be", "Height", "Intelligence"],
+        correct: 1,
+        explanation: "Sex chromosomes determine what sex an offspring will be (X or Y)."
+    },
+    {
+        section: "👫 Sex Chromosomes",
+        question: "What sex chromosome combination makes a female?",
+        options: ["XY", "XX", "YY", "XYY"],
+        correct: 1,
+        explanation: "XX = female. Females have two X chromosomes."
+    },
+    {
+        section: "👫 Sex Chromosomes",
+        question: "What sex chromosome combination makes a male?",
+        options: ["XX", "XY", "YY", "XXY"],
+        correct: 1,
+        explanation: "XY = male. Males have one X and one Y chromosome."
+    },
+    {
+        section: "👫 Sex Chromosomes",
+        question: "How many pairs of sex chromosomes are in each human cell?",
+        options: ["None", "One pair", "Two pairs", "23 pairs"],
+        correct: 1,
+        explanation: "There is only one pair of sex chromosomes in each human cell."
+    },
+
+    // ===== AUTOSOMES =====
+    {
+        section: "📊 Autosomes",
+        question: "What are autosomes?",
+        options: ["Sex chromosomes", "Chromosomes that don't determine sex", "Damaged chromosomes", "Extra chromosomes"],
+        correct: 1,
+        explanation: "Autosomes are chromosomes that don't determine sex - all the others besides sex chromosomes."
+    },
+    {
+        section: "📊 Autosomes",
+        question: "How many pairs of autosomes are in human cells?",
+        options: ["1 pair", "22 pairs", "23 pairs", "44 pairs"],
+        correct: 1,
+        explanation: "There are 22 pairs of autosomes in human cells (the 23rd pair is the sex chromosomes)."
+    },
+
+    // ===== HOMOLOGOUS CHROMOSOMES =====
+    {
+        section: "🔗 Homologous Chromosomes",
+        question: "What are homologous chromosomes?",
+        options: ["Identical chromosomes", "2 copies of each autosome in each cell", "Sex chromosomes only", "Damaged chromosomes"],
+        correct: 1,
+        explanation: "Homologous chromosomes are 2 copies of each autosome in each cell - one from mom, one from dad."
+    },
+    {
+        section: "🔗 Homologous Chromosomes",
+        question: "Where do homologous chromosomes come from?",
+        options: ["Both from mom", "Both from dad", "1 chromosome from mom, 1 from dad", "They form randomly"],
+        correct: 2,
+        explanation: "One homologous chromosome comes from mom and one from dad."
+    },
+    {
+        section: "🔗 Homologous Chromosomes",
+        question: "What do both homologous chromosomes carry?",
+        options: ["Different traits", "Genetic info for the same traits", "No genetic info", "Only dominant genes"],
+        correct: 1,
+        explanation: "Both homologous chromosomes carry genetic information for the same traits (like eye color)."
+    },
+
+    // ===== KARYOTYPE =====
+    {
+        section: "📸 Karyotype",
+        question: "What is a karyotype?",
+        options: ["A type of cell", "A micrograph of all pairs of chromosomes", "A genetic disease", "A type of mutation"],
+        correct: 1,
+        explanation: "A karyotype is a micrograph (image) of all pairs of chromosomes - all 23 pairs."
+    },
+    {
+        section: "📸 Karyotype",
+        question: "How many pairs of chromosomes are shown in a human karyotype?",
+        options: ["22 pairs", "23 pairs", "46 pairs", "44 pairs"],
+        correct: 1,
+        explanation: "A human karyotype shows all 23 pairs of chromosomes."
+    },
+
+    // ===== DIPLOID & HAPLOID =====
+    {
+        section: "🔢 Diploid & Haploid",
+        question: "What is a diploid cell?",
+        options: ["A cell with 1 set of chromosomes", "A cell with 2 sets of chromosomes", "A dead cell", "A sex cell"],
+        correct: 1,
+        explanation: "Diploid cells have 2 sets of chromosomes (23 pairs = 46 total in humans)."
+    },
+    {
+        section: "🔢 Diploid & Haploid",
+        question: "How many total chromosomes are in a diploid human cell?",
+        options: ["23", "46", "44", "92"],
+        correct: 1,
+        explanation: "Diploid human cells have 46 total chromosomes (23 pairs)."
+    },
+    {
+        section: "🔢 Diploid & Haploid",
+        question: "What type of cells are most cells in your body?",
+        options: ["Haploid", "Diploid", "Triploid", "None of the above"],
+        correct: 1,
+        explanation: "Most cells in your body are diploid (having 2 sets of chromosomes)."
+    },
+    {
+        section: "🔢 Diploid & Haploid",
+        question: "What is a haploid cell?",
+        options: ["A cell with 2 sets of chromosomes", "A cell with 1 set of chromosomes", "A cell with no chromosomes", "A body cell"],
+        correct: 1,
+        explanation: "Haploid cells have 1 set of chromosomes (23 total in humans)."
+    },
+    {
+        section: "🔢 Diploid & Haploid",
+        question: "How many total chromosomes are in a haploid human cell?",
+        options: ["46", "23", "22", "44"],
+        correct: 1,
+        explanation: "Haploid human cells have 23 total chromosomes (1 set, not pairs)."
+    },
+    {
+        section: "🔢 Diploid & Haploid",
+        question: "What type of cells are haploid?",
+        options: ["Skin cells", "Muscle cells", "Sex cells (gametes)", "Brain cells"],
+        correct: 2,
+        explanation: "Sex cells (gametes) - sperm and egg cells - are haploid."
+    },
+    {
+        section: "🔢 Diploid & Haploid",
+        question: "Why must sperm and egg cells have only 23 chromosomes?",
+        options: ["They're too small for more", "So offspring has 46 total when they join", "They don't need more", "It's random"],
+        correct: 1,
+        explanation: "Sperm and egg cells must only have 23 total so when they join together, the offspring has 46 total chromosomes."
+    },
+
+    // ===== GAMETES =====
+    {
+        section: "🥚 Gametes",
+        question: "What are gametes?",
+        options: ["Body cells", "Sex cells (sperm and egg)", "Blood cells", "Nerve cells"],
+        correct: 1,
+        explanation: "Gametes are sex cells - sperm and egg cells."
+    },
+    {
+        section: "🥚 Gametes",
+        question: "Are gametes diploid or haploid?",
+        options: ["Diploid", "Haploid", "Both", "Neither"],
+        correct: 1,
+        explanation: "Gametes are haploid - they have only one set of chromosomes (23 in humans)."
+    },
+
+    // ===== MEIOSIS BASICS =====
+    {
+        section: "⚡ Meiosis Process",
+        question: "What is meiosis?",
+        options: ["Process of creating body cells", "Process of creating gametes for reproduction", "Process of cell death", "Process of DNA repair"],
+        correct: 1,
+        explanation: "Meiosis is the process of creating gametes for the organism's reproduction."
+    },
+    {
+        section: "⚡ Meiosis Process",
+        question: "What does meiosis do to the chromosome number?",
+        options: ["Doubles it", "Reduces it to half", "Keeps it the same", "Triples it"],
+        correct: 1,
+        explanation: "Meiosis is a process of division that reduces the number of chromosomes to half - making gametes."
+    },
+    {
+        section: "⚡ Meiosis Process",
+        question: "Meiosis is very similar to what other process?",
+        options: ["Photosynthesis", "Mitosis", "Respiration", "Digestion"],
+        correct: 1,
+        explanation: "Meiosis is very similar to mitosis, but it happens twice."
+    },
+    {
+        section: "⚡ Meiosis Process",
+        question: "How many times does meiosis happen?",
+        options: ["Once", "Twice", "Three times", "Four times"],
+        correct: 1,
+        explanation: "Meiosis happens twice (Meiosis I and Meiosis II)."
+    },
+    {
+        section: "⚡ Meiosis Process",
+        question: "How many daughter cells result from meiosis?",
+        options: ["1 cell", "2 cells", "4 cells", "8 cells"],
+        correct: 2,
+        explanation: "The result of meiosis is 4 daughter cells, not 2 (like in mitosis)."
+    },
+    {
+        section: "⚡ Meiosis Process",
+        question: "Are the daughter cells from meiosis diploid or haploid?",
+        options: ["Diploid", "Haploid", "Both", "Neither"],
+        correct: 1,
+        explanation: "The daughter cells from meiosis are haploid, not diploid."
+    },
+
+    // ===== MEIOSIS I =====
+    {
+        section: "1️⃣ Meiosis I",
+        question: "What are the 4 phases of Meiosis I (same as mitosis)?",
+        options: ["A.T.C.G.", "P.M.A.T. (Prophase, Metaphase, Anaphase, Telophase)", "D.N.A.R.", "M.R.N.A."],
+        correct: 1,
+        explanation: "Meiosis I has the same 4 phases as mitosis: P.M.A.T. (Prophase, Metaphase, Anaphase, Telophase)."
+    },
+    {
+        section: "1️⃣ Meiosis I",
+        question: "What is synapsis?",
+        options: ["Cell death", "Homologous chromosomes pairing up to form tetrads", "DNA replication", "Cell splitting"],
+        correct: 1,
+        explanation: "Synapsis is when homologous chromosomes pair up to form structures called tetrads."
+    },
+    {
+        section: "1️⃣ Meiosis I",
+        question: "During which phase of Meiosis I does synapsis occur?",
+        options: ["Metaphase I", "Anaphase I", "Prophase I", "Telophase I"],
+        correct: 2,
+        explanation: "Synapsis occurs during Prophase I of Meiosis I."
+    },
+    {
+        section: "1️⃣ Meiosis I",
+        question: "What are tetrads?",
+        options: ["Four separate cells", "Structures formed when homologous chromosomes pair up", "Types of proteins", "Damaged chromosomes"],
+        correct: 1,
+        explanation: "Tetrads are structures formed when homologous chromosomes pair up during synapsis."
+    },
+    {
+        section: "1️⃣ Meiosis I",
+        question: "What is crossing over?",
+        options: ["Cells moving apart", "Genetic info switching from one chromatid to another", "Chromosomes doubling", "Cell death"],
+        correct: 1,
+        explanation: "Crossing over is when genetic information may switch from one chromatid to another when tetrads are present."
+    },
+    {
+        section: "1️⃣ Meiosis I",
+        question: "What does crossing over result in?",
+        options: ["Cell death", "Genetic recombination - new mixtures of genetic material", "Identical cells", "Fewer chromosomes"],
+        correct: 1,
+        explanation: "Crossing over results in genetic recombination - new mixtures of genetic material."
+    },
+    {
+        section: "1️⃣ Meiosis I",
+        question: "What is genetic recombination?",
+        options: ["Copying DNA exactly", "New mixtures of genetic material", "Destroying genes", "Adding extra chromosomes"],
+        correct: 1,
+        explanation: "Genetic recombination is new mixtures of genetic material that result from crossing over."
+    },
+
+    // ===== MEIOSIS II =====
+    {
+        section: "2️⃣ Meiosis II",
+        question: "What happens in Meiosis II?",
+        options: ["DNA replication", "The 4 phases (P.M.A.T.) happen again", "Cell death", "Protein synthesis"],
+        correct: 1,
+        explanation: "In Meiosis II, the 4 phases happen again (P.M.A.T. - Prophase II, Metaphase II, Anaphase II, Telophase II)."
+    },
+    {
+        section: "2️⃣ Meiosis II",
+        question: "What is the result of Meiosis II?",
+        options: ["2 diploid cells", "4 haploid cells", "1 large cell", "8 cells"],
+        correct: 1,
+        explanation: "The result of Meiosis II is 4 new haploid cells."
+    },
+
+    // ===== GAMETOGENESIS =====
+    {
+        section: "🧫 Gametogenesis",
+        question: "What is gametogenesis?",
+        options: ["Death of gametes", "Production of mature gametes through meiosis", "Gamete storage", "Gamete destruction"],
+        correct: 1,
+        explanation: "Gametogenesis is the production of mature gametes through the meiosis process (male or female)."
+    },
+    {
+        section: "🧫 Gametogenesis",
+        question: "Gametogenesis produces gametes for which sexes?",
+        options: ["Only males", "Only females", "Both male and female", "Neither"],
+        correct: 2,
+        explanation: "Gametogenesis produces mature gametes for both males (sperm) and females (eggs)."
+    },
+
+    // ===== COMPARISON QUESTIONS =====
+    {
+        section: "⚖️ Comparisons",
+        question: "How does the number of daughter cells in meiosis compare to mitosis?",
+        options: ["Same number", "Meiosis produces more (4 vs 2)", "Mitosis produces more", "Neither produces daughter cells"],
+        correct: 1,
+        explanation: "Meiosis produces 4 daughter cells while mitosis produces only 2."
+    },
+    {
+        section: "⚖️ Comparisons",
+        question: "Are daughter cells from meiosis genetically identical to the parent cell?",
+        options: ["Yes, always identical", "No, they have half the chromosomes and are genetically different", "Sometimes identical", "They have more chromosomes"],
+        correct: 1,
+        explanation: "Daughter cells from meiosis have half the chromosomes and are genetically different due to crossing over and genetic recombination."
+    },
+    {
+        section: "⚖️ Comparisons",
+        question: "What is the key difference that happens in Meiosis I but not in mitosis?",
+        options: ["DNA replication", "Synapsis and crossing over", "Cell division", "Chromosome condensation"],
+        correct: 1,
+        explanation: "The key difference is synapsis (homologous chromosomes pairing to form tetrads) and crossing over, which happen in Meiosis I but not in mitosis."
+    },
+
+    // ===== APPLICATION QUESTIONS =====
+    {
+        section: "🎯 Application",
+        question: "If a sperm cell has 23 chromosomes and an egg cell has 23 chromosomes, how many will the offspring have?",
+        options: ["23", "46", "69", "92"],
+        correct: 1,
+        explanation: "23 (from sperm) + 23 (from egg) = 46 chromosomes in the offspring."
+    },
+    {
+        section: "🎯 Application",
+        question: "A person with XY sex chromosomes is:",
+        options: ["Female", "Male", "Neither", "Both"],
+        correct: 1,
+        explanation: "XY = male. The Y chromosome determines male sex."
+    },
+    {
+        section: "🎯 Application",
+        question: "Which parent determines the sex of the offspring?",
+        options: ["Mother (provides X)", "Father (provides X or Y)", "Both equally", "Neither"],
+        correct: 1,
+        explanation: "The father determines sex because he can provide either an X or Y chromosome, while the mother always provides an X."
+    },
+    {
+        section: "🎯 Application",
+        question: "Why is genetic recombination important?",
+        options: ["It creates exact copies", "It creates genetic diversity in offspring", "It reduces the number of genes", "It's not important"],
+        correct: 1,
+        explanation: "Genetic recombination creates new mixtures of genetic material, which creates genetic diversity in offspring."
+    }
+];
+
+let questions = [];
+let correctCount = 0;
+let incorrectCount = 0;
+let answeredCount = 0;
+
+function shuffleArray(array) {
+    const newArray = [...array];
+    for (let i = newArray.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+    }
+    return newArray;
+}
+
+function shuffleQuestions() {
+    questions = shuffleArray(allQuestions);
+    correctCount = 0;
+    incorrectCount = 0;
+    answeredCount = 0;
+    updateStats();
+    renderQuestions();
+    document.getElementById('resultsCard').classList.remove('show');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    
+    const container = document.getElementById('questionsContainer');
+    container.classList.add('shuffle-animation');
+    setTimeout(() => container.classList.remove('shuffle-animation'), 500);
+}
+
+function renderQuestions() {
+    const container = document.getElementById('questionsContainer');
+    container.innerHTML = '';
+    
+    let currentSection = '';
+    
+    questions.forEach((q, index) => {
+        if (q.section !== currentSection) {
+            currentSection = q.section;
+            container.innerHTML += `<div class="section-divider"><span>${currentSection}</span></div>`;
+        }
+        
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = `question-${index}`;
+        
+        // Shuffle options
+        const shuffledOptions = q.options.map((opt, i) => ({ text: opt, originalIndex: i }));
+        for (let i = shuffledOptions.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffledOptions[i], shuffledOptions[j]] = [shuffledOptions[j], shuffledOptions[i]];
+        }
+        card.dataset.correctShuffled = shuffledOptions.findIndex(opt => opt.originalIndex === q.correct);
+        
+        const optionsHTML = `<div class="options">${shuffledOptions.map((opt, i) => `
+            <div class="option" data-question="${index}" data-option="${i}" onclick="selectOption(${index}, ${i})">
+                <span class="option-letter">${String.fromCharCode(65 + i)}</span>
+                <span>${opt.text}</span>
+            </div>
+        `).join('')}</div>`;
+        
+        card.innerHTML = `
+            <div class="question-number">Question ${index + 1} of ${questions.length}</div>
+            <div class="question-text">${q.question}</div>
+            ${optionsHTML}
+            <div class="feedback" id="feedback-${index}"></div>
+        `;
+        
+        container.appendChild(card);
+    });
+}
+
+function selectOption(qIndex, optIndex) {
+    const card = document.getElementById(`question-${qIndex}`);
+    if (card.classList.contains('answered')) return;
+    
+    const q = questions[qIndex];
+    const feedback = document.getElementById(`feedback-${qIndex}`);
+    const options = card.querySelectorAll('.option');
+    const correctShuffled = parseInt(card.dataset.correctShuffled);
+    
+    card.classList.add('answered');
+    options.forEach(opt => opt.classList.add('disabled'));
+    
+    const isCorrect = optIndex === correctShuffled;
+    
+    if (isCorrect) {
+        correctCount++;
+        card.classList.add('correct');
+        options[optIndex].classList.add('correct-answer');
+        feedback.className = 'feedback correct show';
+        feedback.innerHTML = `<span class="feedback-icon">✓</span> Correct! ${q.explanation}`;
+    } else {
+        incorrectCount++;
+        card.classList.add('incorrect');
+        options[optIndex].classList.add('wrong-answer');
+        options[correctShuffled].classList.add('correct-answer');
+        feedback.className = 'feedback incorrect show';
+        feedback.innerHTML = `<span class="feedback-icon">✗</span> Incorrect. ${q.explanation}`;
+    }
+    
+    answeredCount++;
+    updateStats();
+    checkCompletion();
+}
+
+function updateStats() {
+    document.getElementById('correctCount').textContent = correctCount;
+    document.getElementById('incorrectCount').textContent = incorrectCount;
+    document.getElementById('remainingCount').textContent = questions.length - answeredCount;
+    
+    const progress = (answeredCount / questions.length) * 100;
+    document.getElementById('progressBar').style.width = `${progress}%`;
+}
+
+function checkCompletion() {
+    if (answeredCount === questions.length) {
+        setTimeout(() => {
+            const percentage = Math.round((correctCount / questions.length) * 100);
+            document.getElementById('resultsScore').textContent = `${percentage}%`;
+            document.getElementById('finalCorrect').textContent = correctCount;
+            document.getElementById('finalIncorrect').textContent = incorrectCount;
+            
+            let message = '';
+            if (percentage >= 90) message = '🧬 Outstanding! You\'ve mastered meiosis!';
+            else if (percentage >= 80) message = '🔬 Great job! Strong understanding of cell division!';
+            else if (percentage >= 70) message = '🧫 Good work! Review crossing over and chromosome numbers.';
+            else if (percentage >= 60) message = '📊 Keep studying! Focus on diploid vs haploid.';
+            else message = '📚 More practice needed. Review your Chapter 6 notes!';
+            
+            document.getElementById('resultsMessage').textContent = message;
+            document.getElementById('resultsCard').classList.add('show');
+            document.getElementById('resultsCard').scrollIntoView({ behavior: 'smooth' });
+        }, 500);
+    }
+}
+
+function setTheme(theme) {
+    if (theme === 'default') {
+        document.body.removeAttribute('data-theme');
+    } else {
+        document.body.setAttribute('data-theme', theme);
+    }
+    localStorage.setItem('bioChp6Theme', theme);
+}
+
+document.getElementById('themeSelect').addEventListener('change', (e) => {
+    setTheme(e.target.value);
+});
+
+// Initialize
+const savedTheme = localStorage.getItem('bioChp6Theme') || 'default';
+document.getElementById('themeSelect').value = savedTheme;
+setTheme(savedTheme);
+shuffleQuestions();
+    </script>
+</body>
+</html>
